@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111111">
+<title>主播特別企劃｜內部檔案公開中</title>
+<style>
+:root{--bg:#101010;--panel:#191919;--red:#ed2638;--cream:#f7f0df;--muted:#aaa59b;--line:#383838;--gold:#e8bd69}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif;line-height:1.65}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:10;background:#0b0b0bf2;border-bottom:1px solid #333;backdrop-filter:blur(12px)}
+.topbar-inner{max-width:1100px;margin:auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;letter-spacing:.08em;font-size:.95rem}.brand b{background:var(--red);padding:3px 7px;margin-right:8px}
+.live{color:#ff6b78;font-size:.75rem;letter-spacing:.12em}.live:before{content:"●";font-size:.7rem;margin-right:7px}
+.wrap{width:min(100% - 32px,1000px);margin:auto}
+.page{display:none;min-height:75vh}.page.active{display:block;animation:appear .45s ease}
+@keyframes appear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.hero{padding:72px 0 42px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.kicker{color:var(--red);font-size:.78rem;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,8vw,5.6rem);line-height:1.04;letter-spacing:-.055em;margin:15px 0 18px;font-weight:950}
+h1 .stroke{color:transparent;-webkit-text-stroke:1px var(--cream)}
+.lead{max-width:650px;color:#c6c0b4;font-size:1.05rem}
+.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);padding:5px 12px;font-weight:900;transform:rotate(-4deg);letter-spacing:.12em;margin-top:18px}
+.panel{background:var(--panel);border:1px solid var(--line);padding:clamp(20px,4vw,36px);margin:26px 0;border-radius:3px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px}
+.section-head h2{font-size:clamp(1.5rem,4vw,2.25rem);line-height:1.2;margin:0}
+.section-no{color:var(--red);font-weight:900;font-size:.82rem;letter-spacing:.12em}
+.question{padding:20px 0;border-bottom:1px solid #333}.question:last-child{border-bottom:0}
+.question h3{font-size:1.02rem;margin:0 0 13px}.qnum{color:var(--red);font-weight:900;margin-right:8px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.option{display:flex;align-items:center;gap:10px;border:1px solid #414141;padding:12px;border-radius:3px;color:#ddd;cursor:pointer;transition:.2s}
+.option:hover{border-color:var(--gold)}.option:has(input:checked){border-color:var(--red);background:#ed263817;color:white}
+.option input{accent-color:var(--red);flex-shrink:0}
+.btn{border:0;background:var(--red);color:white;font-weight:900;padding:14px 22px;letter-spacing:.04em;transition:transform .2s,background .2s}
+.btn:hover{background:#ff4050;transform:translateY(-2px)}.btn.secondary{background:transparent;border:1px solid #555;color:var(--cream)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.form-note{color:var(--muted);font-size:.88rem;margin:12px 0 0}
+.error{display:none;color:#ff8490;font-weight:700;margin-top:12px}
+.reveal{padding:48px 0 22px}.ticker{overflow:hidden;background:var(--red);color:white;font-weight:900;letter-spacing:.08em;padding:8px 0;white-space:nowrap}
+.ticker span{display:inline-block;padding-left:100%;animation:marquee 22s linear infinite}
+@keyframes marquee{to{transform:translateX(-100%)}}
+.profile{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:stretch}
+.photo-placeholder{min-height:300px;background:linear-gradient(145deg,#292929,#111);border:1px dashed #696969;display:flex;align-items:center;justify-content:center;text-align:center;position:relative;overflow:hidden}
+.photo-placeholder img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;display:none}
+.photo-placeholder.has-image img{display:block}.photo-placeholder.has-image .placeholder-copy{display:none}
+.placeholder-copy{padding:24px;color:#b9b3a7}.placeholder-copy strong{display:block;color:var(--red);font-size:1.15rem;margin-bottom:8px}
+.photo-caption{position:absolute;left:10px;bottom:10px;background:#000c;padding:4px 8px;font-size:.72rem;letter-spacing:.1em}
+.profile-info h2{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;margin:4px 0 22px}
+.info-row{display:flex;justify-content:space-between;gap:15px;padding:11px 0;border-bottom:1px solid #393939}
+.info-row span{color:var(--muted)}.info-row strong{text-align:right}
+.stats{display:grid;gap:17px;margin-top:24px}.stat-top{display:flex;justify-content:space-between;gap:12px;font-weight:800}.stat-top span:last-child{color:var(--gold)}
+.bar{height:8px;background:#373737;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--red);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.quote{padding:20px;background:#202020;border-left:3px solid var(--red);font-size:clamp(1.05rem,2.5vw,1.35rem);font-weight:900;display:flex;align-items:center;min-height:90px}
+.quote small{display:block;font-size:.7rem;color:var(--muted);font-weight:500;margin-top:8px}
+.story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.story-card{border:1px solid #3b3b3b;background:#181818;min-width:0}
+.story-card button{display:block;width:100%;text-align:left;color:inherit;background:transparent;border:0;padding:0}
+.story-thumb{width:100%;aspect-ratio:3/4;height:auto;position:relative;background:linear-gradient(140deg,#393939,#161616);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.story-thumb img{width:100%;height:100%;object-fit:cover;display:none}.story-thumb.has-image img{display:block}.story-thumb.has-image .thumb-label{display:none}
+.thumb-label{text-align:center;color:#c8c0b2;font-size:.82rem;padding:10px}.thumb-label b{display:block;color:var(--red);font-size:1.5rem}
+.story-title{padding:13px 14px;font-weight:900;display:flex;justify-content:space-between;gap:8px}.story-title span{color:var(--red)}
+.story-body{display:none;padding:0 14px 16px;color:#c9c3b8;font-size:.92rem}.story-card.open .story-body{display:block}.story-card.open .story-title span{transform:rotate(45deg)}
+.romance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.romance-card{padding:20px;border:1px solid #3b3b3b;background:linear-gradient(155deg,#211c1c,#171717)}
+.romance-card .chapter{font-size:.72rem;letter-spacing:.12em;color:var(--red);font-weight:900}
+.romance-card h3{margin:10px 0;font-size:1.25rem}.romance-card p{color:#c9c3b8;font-size:.92rem;margin:0}
+.more{border:1px dashed #5d4545;padding:20px;text-align:center;margin-top:14px;color:var(--gold);font-weight:900}
+.video-box{background:#080808;border:1px dashed #686868;min-height:260px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.video-box video{width:100%;max-height:600px;display:none}.video-box.has-video video{display:block}.video-box.has-video .video-copy{display:none}
+.video-copy{text-align:center;padding:28px;color:#bcb6aa}.video-copy strong{display:block;color:var(--red);font-size:1.2rem;margin-bottom:8px}
+.footer{border-top:1px solid #333;margin-top:55px;padding:25px 0 38px;color:#888;font-size:.78rem}
+.footer-inner{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.back-top{position:fixed;bottom:18px;right:18px;display:none;background:#242424;color:white;border:1px solid #555;padding:10px 13px;z-index:5}.back-top.show{display:block}
+@media(max-width:700px){.hero{padding:48px 0 30px}.profile{grid-template-columns:1fr}.photo-placeholder{min-height:260px}.grid{grid-template-columns:1fr}.story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.romance{grid-template-columns:1fr}.section-head{align-items:start;flex-direction:column}.topbar-inner{padding:10px 14px}.wrap{width:min(100% - 24px,1000px)}}
+@media(max-width:420px){.options{grid-template-columns:1fr}.story-grid{grid-template-columns:1fr}.brand{font-size:.8rem}.live{font-size:.65rem}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><b>爆</b>特別企劃・人物檔案</div>
+    <div class="live">EXCLUSIVE REPORT</div>
+  </div>
+</header>
+
+<main>
+<section class="page active" id="quizPage">
+  <div class="hero">
+    <div class="wrap">
+      <div class="kicker">Special Investigation / No. 001</div>
+      <h1>你的隱藏人格<br><span class="stroke">究竟有多離譜？</span></h1>
+      <p class="lead">五道題目，帶你深入了解自己的靈魂。請憑直覺作答，系統將為你生成一份極具參考價值（？）的人格分析報告。</p>
+      <div class="stamp">本測驗僅供娛樂</div>
+    </div>
+  </div>
+  <div class="wrap">
+    <form class="panel" id="quizForm">
+      <div class="section-head"><h2>心理測驗</h2><div class="section-no">共 05 題</div></div>
+      <div class="question">
+        <h3><span class="qnum">01 /</span>當你發現自己快遲到了，你會？</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="q1" value="a">加快腳步，努力挽回</label>
+          <label class="option"><input type="radio" name="q1" value="b">傳訊息說快到了（其實還沒）</label>
+          <label class="option"><input type="radio" name="q1" value="c">先買早餐，不能餓肚子</label>
+          <label class="option"><input type="radio" name="q1" value="d">遲到也是一種登場方式</label>
+        </div>
+      </div>
+      <div class="question">
+        <h3><span class="qnum">02 /</span>朋友突然說：「走啦，跟團！」</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="q2" value="a">立刻報名，人生就是要衝</label>
+          <label class="option"><input type="radio" name="q2" value="b">先問去哪裡、幾點回家</label>
+          <label class="option"><input type="radio" name="q2" value="c">嘴上拒絕，最後還是出現</label>
+          <label class="option"><input type="radio" name="q2" value="d">人到了再說，行程不重要</label>
+        </div>
+      </div>
+      <div class="question">
+        <h3><span class="qnum">03 /</span>在陌生地方找路，你通常會？</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="q3" value="a">相信導航，絕不回頭</label>
+          <label class="option"><input type="radio" name="q3" value="b">走錯了再說，沿途都是風景</label>
+          <label class="option"><input type="radio" name="q3" value="c">跟著人群走，總會到的</label>
+          <label class="option"><input type="radio" name="q3" value="d">問路，但問完還是走錯</label>
+        </div>
+      </div>
+      <div class="question">
+        <h3><span class="qnum">04 /</span>朋友講出一句超經典的話，你會？</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="q4" value="a">立刻記下來，這要流傳下去</label>
+          <label class="option"><input type="radio" name="q4" value="b">笑到不能呼吸</label>
+          <label class="option"><input type="radio" name="q4" value="c">假裝沒聽到，偷偷記在心裡</label>
+          <label class="option"><input type="radio" name="q4" value="d">當場接梗，把場面弄得更亂</label>
+        </div>
+      </div>
+      <div class="question">
+        <h3><span class="qnum">05 /</span>面對一段充滿轉折的故事，你最想知道？</h3>
+        <div class="options">
+          <label class="option"><input type="radio" name="q5" value="a">事情到底怎麼開始的</label>
+          <label class="option"><input type="radio" name="q5" value="b">後來到底有沒有在一起</label>
+          <label class="option"><input type="radio" name="q5" value="c">有沒有更精彩的後續</label>
+          <label class="option"><input type="radio" name="q5" value="d">當事人什麼時候開直播說明</label>
+        </div>
+      </div>
+      <div style="margin-top:24px">
+        <button class="btn" type="submit">提交測驗，查看分析結果 →</button>
+        <p class="form-note">提醒：本測驗沒有標準答案，但你的朋友可能有很多話想說。</p>
+        <p class="error" id="quizError" role="alert">還有題目沒作答喔！請完成全部 5 題再交卷。</p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="page" id="reportPage">
+  <div class="ticker"><span>突發快訊　｜　獨家檔案即將公開　｜　主播本人尚未回應　｜　請勿錯過以下精彩內容　｜　</span></div>
+  <div class="wrap">
+    <div class="reveal">
+      <div class="kicker">Breaking News / Exclusive Profile</div>
+      <h1 style="font-size:clamp(2.7rem,8vw,5.2rem)">震撼公開！<br><span class="stroke">主播的真面目</span></h1>
+      <p class="lead">感謝完成測驗。經過嚴謹（並沒有）的分析，現在公開本台珍藏已久的特別人物檔案。</p>
+    </div>
+
+    <section class="panel">
+      <div class="section-head"><h2>人物介紹</h2><div class="section-no">FILE NO. 001</div></div>
+      <div class="profile">
+        <div class="photo-placeholder" data-image="images/shadow.jpg" data-alt="黑影照片">
+          <img alt="黑影照片">
+          <div class="placeholder-copy"><strong>▧ 黑影照片位置</strong>將你的照片命名為 <code>shadow.jpg</code><br>放入 images 資料夾</div>
+          <div class="photo-caption">SUBJECT: CLASSIFIED</div>
+        </div>
+        <div class="profile-info">
+          <div class="kicker">Subject Under Investigation</div>
+          <h2>主播<br><span style="color:var(--red)">人物檔案</span></h2>
+          <div class="info-row"><span>姓名</span><strong>xxx</strong></div>
+          <div class="info-row"><span>年齡</span><strong>20+</strong></div>
+          <div class="stats">
+            <div class="stat"><div class="stat-top"><span>上課遲到</span><span><b data-count="80">0</b>%</span></div><div class="bar"><i data-width="80"></i></div></div>
+            <div class="stat"><div class="stat-top"><span>f4參團率</span><span><b data-count="90">0</b>%</span></div><div class="bar"><i data-width="90"></i></div></div>
+            <div class="stat"><div class="stat-top"><span>迷路機率</span><span><b data-count="50">0</b>%</span></div><div class="bar"><i data-width="50"></i></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>經典語錄</h2><div class="section-no">BEST QUOTES</div></div>
+      <div class="grid">
+        <div class="quote">「金促咪」</div>
+        <div class="quote">「每幹拎」</div>
+        <div class="quote">「賤人都去死一死」</div>
+        <div class="quote">「主播說到做到」</div>
+        <div class="quote">「所以現在是怎樣」</div>
+        <div class="quote">「蛤」</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>精選故事集</h2><div class="section-no">THE ARCHIVES</div></div>
+      <p class="form-note" style="margin:0 0 18px">點擊卡片，展開塵封已久的珍貴紀錄。</p>
+      <div class="story-grid">
+        <article class="story-card">
+          <button type="button" aria-expanded="false"><div class="story-thumb" data-image="images/story1.jpg" data-alt="心靈雞湯照片"><img alt="心靈雞湯照片"><div class="thumb-label"><b>01</b>照片素材位置<br>story1.jpg</div></div><div class="story-title">心靈雞湯 <span>＋</span></div></button>
+          <div class="story-body">心靈雞湯為什麼叫心靈?雞湯是一種營養，他能給心上的那種澆灌。你是不只變爛，心靈還有所成長，你為此感到驕傲，別人因為這件事感到低落悲觀。完全相反你完全不需要灌心靈雞湯，你應該要灌毒雞湯。</div>
+        </article>
+        <article class="story-card">
+          <button type="button" aria-expanded="false"><div class="story-thumb" data-image="images/story2.jpg" data-alt="爬樹照片"><img alt="爬樹照片"><div class="thumb-label"><b>02</b>照片素材位置<br>story2.jpg</div></div><div class="story-title">爬樹 <span>＋</span></div></button>
+          <div class="story-body">主播一大早出外景拍攝「主播說到做到」接受了來自幸運觀眾提出的挑戰「主播會爬樹嗎?」結果征服樹未果反倒被樹的第三條腿陰了一手，主播成為了腫足騎士擁有了可愛麵包腳。</div>
+        </article>
+        <article class="story-card">
+          <button type="button" aria-expanded="false"><div class="story-thumb" data-image="images/story3.jpg" data-alt="王俊凱照片"><img alt="王俊凱照片"><div class="thumb-label"><b>03</b>照片素材位置<br>story3.jpg</div></div><div class="story-title">亞洲舞王aka頭份王俊凱 <span>＋</span></div></button>
+          <div class="story-body">2025年才剛開始舞王在逢甲的一處租屋處集結了昔日的夥伴，不會醉伴舞易烊千璽、睡著的屋主王源還有最重磅的亞洲舞王，頭份王俊凱，三人同聚重組TFG獻上了2025的第一支舞。</div>
+        </article>
+        <article class="story-card">
+          <button type="button" aria-expanded="false"><div class="story-thumb" data-image="images/story4.jpg" data-alt="時尚專家照片"><img alt="時尚專家照片"><div class="thumb-label"><b>04</b>照片素材位置<br>story4.jpg</div></div><div class="story-title">時尚專家 <span>＋</span></div></button>
+          <div class="story-body">白色，內衫的百搭顏色，但這件白衣卻一點都不一般，上面亮眼的色彩象徵著活力，70的字樣蘊含著歷史的力量，他不只是一件內搭，它代表著的是主播對竹南高中最為敬重的愛。  </div>
+        </article>
+        <article class="story-card">
+          <button type="button" aria-expanded="false"><div class="story-thumb" data-image="images/story5.jpg" data-alt="眉毛失蹤記照片"><img alt="眉毛失蹤記照片"><div class="thumb-label"><b>05</b>照片素材位置<br>story5.jpg</div></div><div class="story-title">眉毛失蹤記 <span>＋</span></div></button>
+          <div class="story-body">漂髮時突如其來的心血來潮:如果我把眉毛也漂了看起來一定很瞎趴!...然後眉毛就消失了，在熱情的太陽下主播的眉毛像在回應同樣的心情一般閃爍著耀眼的光芒，還是第一次看到發光的眉毛，以另一方面來說很瞎趴。</div>
+        </article>
+        <article class="story-card">
+          <button type="button" aria-expanded="false"><div class="story-thumb" data-image="images/story6.jpeg" data-alt="人體美學達人照片"><img alt="人體美學達人照片"><div class="thumb-label"><b>05</b>照片素材位置<br>story6.jpg</div></div><div class="story-title">人體美學達人 <span>＋</span></div></button>
+          <div class="story-body">對著人體有著異樣的執著尤其是胸或臀部，在經過視覺與觸覺的考察後，主播像對待貴重物品般滿臉笑意的捧著他親愛的至寶。(比起胸主播更喜歡的是屁股)</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>月老總在捉弄我</h2><div class="section-no">LOVE & CHAOS</div></div>
+      <div class="romance">
+        <article class="romance-card"><div class="chapter">LOVE FILE / 01</div><h3>前任姊</h3><p>曾經那麼暈結果連分手炮都沒有，炮友邀請還被反悔，上下學還會遇到</p></article>
+        <article class="romance-card"><div class="chapter">LOVE FILE / 02</div><h3>沖繩的那個她</h3><p>暑假的尾聲在異地遇見了異鄉的她，認識了兩天就對彼此產生了情愫，沒有聯絡方式只口頭的約定，隔天的約會對戒、互道再見的不捨，想不到有一天做得出島留島這種事</p></article>
+        <article class="romance-card"><div class="chapter">LOVE FILE / 03</div><h3>令人著迷的他</h3><p>宿營的大雨牽起我對他的眷戀，他的溫柔、身材在腦海流連忘返，可惜好像有女朋友了</p></article>
+      </div>
+      <div class="more">more...敬請期待主播更新</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-head"><h2>最後祝主播笑口常開</h2><div class="section-no">THE GRAND FINALE</div></div>
+      <div class="video-box" id="videoBox">
+        <video id="finalVideo" controls playsinline preload="metadata">
+          <source src="videos/final.mp4" type="video/mp4">
+          你的瀏覽器不支援影片播放。
+        </video>
+        <div class="video-copy"><strong>▶ 祝福影片播放區</strong>將影片命名為 <code>final.mp4</code><br>放入 videos 資料夾<br><small>支援 MP4 格式，點擊播放即可觀看。</small></div>
+      </div>
+      <p class="form-note">本台特別企劃到此告一段落。主播的傳奇仍在持續更新，敬請期待下一集。(開玩笑沒有下一集)</p>
+      <button class="btn secondary" id="restartBtn" type="button">重新體驗心理測驗 ↺</button>
+    </section>
+  </div>
+</section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><span>© 主播特別企劃・友情限定版</span><span>本網站內容僅供朋友間娛樂，請勿認真對號入座。</span></div></footer>
+<button class="back-top" id="backTop" type="button" aria-label="回到頂部">↑ 回到頂部</button>
+<script>
+const quizForm = document.getElementById('quizForm');
+const quizError = document.getElementById('quizError');
+const quizPage = document.getElementById('quizPage');
+const reportPage = document.getElementById('reportPage');
+
+quizForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const answers = new FormData(quizForm);
+  const unanswered = [1,2,3,4,5].some(n => !answers.get('q' + n));
+  if (unanswered) {
+    quizError.style.display = 'block';
+    const firstMissing = [1,2,3,4,5].find(n => !answers.get('q' + n));
+    quizForm.querySelector(`[name="q${firstMissing}"]`).focus();
+    return;
+  }
+  quizError.style.display = 'none';
+  quizPage.classList.remove('active');
+  reportPage.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  animateStats();
+});
+
+function animateStats(){
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = Number(el.dataset.count);
+    const start = performance.now();
+    const duration = 1050;
+    function step(now){
+      const progress = Math.min((now-start)/duration,1);
+      el.textContent = Math.round(target*(1-Math.pow(1-progress,3)));
+      if(progress<1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  document.querySelectorAll('[data-width]').forEach(el => {
+    el.style.width = '0';
+    requestAnimationFrame(() => { el.style.width = el.dataset.width + '%'; });
+  });
+}
+
+document.querySelectorAll('.story-card > button').forEach(button => {
+  button.addEventListener('click', () => {
+    const card = button.closest('.story-card');
+    const open = card.classList.toggle('open');
+    button.setAttribute('aria-expanded', String(open));
+  });
+});
+
+function loadLocalImages(){
+  document.querySelectorAll('[data-image]').forEach(holder => {
+    const img = holder.querySelector('img');
+    if(!img) return;
+    img.src = holder.dataset.image;
+    img.alt = holder.dataset.alt || '';
+    img.addEventListener('load', () => holder.classList.add('has-image'));
+    img.addEventListener('error', () => holder.classList.remove('has-image'));
+  });
+}
+loadLocalImages();
+
+const video = document.getElementById('finalVideo');
+const videoBox = document.getElementById('videoBox');
+video.querySelector('source').addEventListener('error', () => videoBox.classList.remove('has-video'));
+video.addEventListener('loadedmetadata', () => videoBox.classList.add('has-video'));
+video.addEventListener('error', () => videoBox.classList.remove('has-video'));
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  reportPage.classList.remove('active');
+  quizPage.classList.add('active');
+  quizForm.reset();
+  document.querySelectorAll('.story-card').forEach(card => {
+    card.classList.remove('open');
+    card.querySelector('button').setAttribute('aria-expanded','false');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+const backTop = document.getElementById('backTop');
+window.addEventListener('scroll', () => backTop.classList.toggle('show', window.scrollY > 450));
+backTop.addEventListener('click', () => window.scrollTo({top:0,behavior:'smooth'}));
+</script>
+</body>
+</html>
